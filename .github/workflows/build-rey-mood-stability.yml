@@ -1,0 +1,39 @@
+name: Build ReyMoodStability iOS dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ReyMoodStability/**"
+      - ".github/workflows/build-rey-mood-stability.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build arm64 iOS device dylib
+        working-directory: ReyMoodStability
+        run: |
+          mkdir -p build
+          xcrun --sdk iphoneos clang++ \
+            -std=c++17 -fobjc-arc -O2 -dynamiclib \
+            -arch arm64 -miphoneos-version-min=15.0 \
+            -framework Foundation \
+            -install_name @rpath/ReyMoodStability.dylib \
+            Sources/ReyMoodStability.mm \
+            -o build/ReyMoodStability.dylib
+          file build/ReyMoodStability.dylib
+          xcrun vtool -show-build build/ReyMoodStability.dylib
+      - name: Package source and binary
+        working-directory: ReyMoodStability
+        run: |
+          cp Sources/ReyMoodStability.h build/
+          cp Sources/ReyMoodStability.mm build/
+          cd build && zip -r ../ReyMoodStability-ios-arm64.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReyMoodStability-ios-arm64
+          path: |
+            ReyMoodStability/build/ReyMoodStability.dylib
+            ReyMoodStability/ReyMoodStability-ios-arm64.zip
