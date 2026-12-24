@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
 #include "ReyMoodStability.h"
 #include <cmath>
 #include <cstdlib>
@@ -82,7 +83,7 @@ extern "C" char *RMSAnalyzeMoodJSON(const char *inputJSON) {
 
         if (![rawEntries isKindOfClass:[NSArray class]]) {
             NSString *err = @"{\"error\":\"expected_entries_array\"}";
-            char *out = (char *)std::malloc(err.lengthOfBytesUsingEncoding(NSUTF8StringEncoding) + 1);
+            char *out = (char *)std::malloc([err lengthOfBytesUsingEncoding:NSUTF8StringEncoding] + 1);
             if (out) std::strcpy(out, err.UTF8String);
             return out;
         }
@@ -114,7 +115,7 @@ extern "C" char *RMSAnalyzeMoodJSON(const char *inputJSON) {
             };
             NSData *data = [NSJSONSerialization dataWithJSONObject:empty options:0 error:nil];
             NSString *str = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"{}";
-            char *out = (char *)std::malloc(str.lengthOfBytesUsingEncoding(NSUTF8StringEncoding) + 1);
+            char *out = (char *)std::malloc([str lengthOfBytesUsingEncoding:NSUTF8StringEncoding] + 1);
             if (out) std::strcpy(out, str.UTF8String);
             return out;
         }
